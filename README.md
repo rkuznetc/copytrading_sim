@@ -171,3 +171,43 @@ run_dir = save_run(tables, config, run_id="python-001")
 Полные допущения: [docs/assumptions.md](docs/assumptions.md).
 Изменения и детали воспроизводимости: [docs/iteration_01.md](docs/iteration_01.md).
 План: [docs/milestones.md](docs/milestones.md).
+# Диагностические эксперименты: следующий этап
+
+Добавлен отдельный воспроизводимый протокол проверки обучаемого сигнала. Исходный
+конвейер и команда прежнего сравнения сохранены.
+
+```bash
+python -m pip install -e '.[dev]'
+python -m copytrading_sim.diagnostics --config configs/experiments/diagnostic_quick.yaml --output artifacts/diagnostics/quick
+python -m copytrading_sim.diagnostics --config configs/experiments/diagnostic.yaml --output artifacts/diagnostics/standard
+python scripts/plot_diagnostics.py --input artifacts/diagnostics/standard --output artifacts/diagnostics/standard/figures
+```
+
+- [Протокол и границы выводов](docs/diagnostic_protocol.md).
+- [Результаты пяти миров и интерпретация](docs/diagnostic_results_ru.md).
+- `ChoiceMF` сравнивает бинарную и списковую функции потерь при одинаковых факторах.
+- `ProfileLogistic` использует наблюдаемые признаки без готовой совместимости.
+- Контрольная задача, отрицательный контроль и перестановка пользователей
+  проверяют, извлекается ли персональная структура.
+- Основная серия сравнивает 36, 180 и 720 обучающих решений на пользователя,
+  два исторических механизма показа и общий независимый тест.
+- `scripts/analyze_choice_sensitivity.py --output artifacts/diagnostics/sensitivity`
+  отдельно исследует температуру, шум и отказ без переобучения.
+
+Для повторного анализа прежних результатов:
+
+```bash
+python -m copytrading_sim.diagnostics.legacy --input PATH_TO_OLD_STANDARD_RESULTS --output artifacts/diagnostics/legacy
+```
+
+Для сборки отчёта из завершённых `standard`, `legacy`, `sensitivity`:
+
+```bash
+python -m pip install markdown
+python scripts/build_diagnostic_report.py --runs artifacts/diagnostics --output artifacts/diagnostics/report
+```
+
+`markdown` требуется только для HTML-отчёта. Журналы `.diagnostic.npz`
+содержат внутренние вероятности для оценщика; моделям передаётся исключительно
+`ObservedChoices`. Пять миров и стандартные отклонения не заменяют внешнюю
+проверку на реальных данных. Федеративное обучение в этой серии не выполняется.
