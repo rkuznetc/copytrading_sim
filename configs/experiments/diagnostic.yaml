@@ -1,0 +1,40 @@
+# Frozen before new test outcomes. Validation selects hyperparameters/checkpoints.
+protocol: diagnostic-v1
+seeds: [42, 43, 44, 45, 46]
+control:
+  n_users: 120
+  n_items: 60
+  latent_factors: 3
+  train_steps: 120
+  validation_steps: 60
+  test_steps: 100
+  slate_sizes: [1, 5]
+  temperature: 0.25
+  noise_std: 0.0
+  no_copy_bias: 0.0
+domain:
+  n_users: 200
+  n_items: 80
+  train_steps: [36, 180, 720]
+  validation_steps: 60
+  test_steps: 100
+  logging_policies: [uniform, mixed]
+  slate_size: 5
+  temperature: 0.25
+  noise_std: 0.04
+  no_copy_bias: 0.35
+  # The shared validation and test populations are fixed uniform-exposure logs.
+  evaluation_policy: uniform
+model:
+  factors: 8
+  epochs: 500
+  learning_rate: 0.03
+  regularizations: [0.000001, 0.00001, 0.0001]
+  patience: 60
+  min_delta: 0.000001
+  feature_C: [0.1, 1.0, 10.0]
+evaluation:
+  choice_k: 3
+  catalog_k: 10
+output:
+  dir: artifacts/diagnostics
